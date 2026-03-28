@@ -1,0 +1,6 @@
+{
+  "shell_interpreter": "/bin/bash",
+  "shell_args": ["-c"],
+  "rules_path": "./rules.json",
+  "log_level": "info"
+}
