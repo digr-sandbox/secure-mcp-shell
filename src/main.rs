@@ -8,9 +8,8 @@ use tokio::io::{self, AsyncBufReadExt, AsyncWriteExt, BufReader};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // 1. Initialize the Zero-Trust Engine
-    // Use an environment variable or relative path to find rules.json
     let rules_path = std::env::var("RULES_JSON_PATH")
-        .unwrap_or_else(|_| "/home/eaxelrod/GitHub/frontend-templates/secure-mcp-shell/rules.json".to_string());
+        .unwrap_or_else(|_| "/home/eaxelrod/GitHub/secure-mcp-shell/rules.json".to_string());
 
     let engine = Engine::load_from_file(&rules_path)
         .expect("Failed to load rules.json");
@@ -41,6 +40,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 })
             }
+            "ping" => {
+                json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "result": {}
+                })
+            }
             "tools/list" => {
                 json!({
                     "jsonrpc": "2.0",
@@ -62,7 +68,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let tool_name = req["params"]["name"].as_str().unwrap_or("");
                 let cmd = req["params"]["arguments"]["command"].as_str().unwrap_or("");
                 
-                // 3. Intercept and Evaluate
                 if let Some(error_msg) = engine.evaluate(cmd, tool_name) {
                     json!({
                         "jsonrpc": "2.0",
@@ -73,7 +78,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         }
                     })
                 } else {
-                    // 4. Execute Safely
                     match executor::run_command(cmd).await {
                         Ok((output, is_error)) => {
                             json!({
