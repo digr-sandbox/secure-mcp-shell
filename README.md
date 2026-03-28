@@ -50,12 +50,33 @@ Do not install this as an MCP server directly into desktop IDEs, CLI clients, or
 
 **The "Native Bypass" Problem:** These applications ship with hardcoded, native terminal execution tools (e.g., `run_terminal_command`). If you attach `secure-mcp-shell` to these clients, the LLM simply has two ways to run a command. If the Rust sandbox blocks an attempt, the LLM will bypass the MCP and use the native, unrestricted terminal tool instead. This binary is a firewall that requires a host environment that does not offer the agent an alternative route to the underlying OS.
 
-## 5. Build Instructions
+## 5. Prerequisites
+Before building, ensure you have the following installed:
+- **Rust Toolchain:** `cargo` and `rustc` are required. You can install them via [rustup.rs](https://rustup.rs/).
+
+## 6. Build & Testing Instructions
 Navigate to the project directory and build the release binary:
 ```bash
 cd secure-mcp-shell
 cargo build --release
 ```
 
-## 6. Configuration
+### Running Tests
+To validate the `rules.json` logic without an LLM, run the built-in test harness:
+```bash
+cargo test
+```
+
+## 7. Configuration
 Security boundaries are defined in `rules.json` using Bifrost's CEL schema. The Rust engine parses the `matches('...')` strings and compiles them into a highly optimized Thompson NFA, eliminating the risk of ReDoS (Regular Expression Denial of Service).
+
+**Example `rules.json` format:**
+```json
+[
+  {
+    "name": "01_Global_System_Vault",
+    "logic": "t.function.arguments.matches('(?i).*(\\.bashrc|\\.zshrc|\\.pem).*')",
+    "message": "Security Policy: Access to root system files is strictly prohibited."
+  }
+]
+```
